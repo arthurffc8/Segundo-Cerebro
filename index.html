@@ -2028,6 +2028,32 @@ const SKILL_PALETTE_PRESETS=[
   {nome:'Grafite',st:'metal',d:'#9AA7B8',s:'#39445A'},
   {nome:'Vinho',st:'metal',d:'#D8608B',s:'#6E1834'},
 ];
+// ── TEMAS DE ÁRVORE ──────────────────────────────────────────────────────────
+// Cada tema é uma identidade de cor completa para UMA árvore: destaque (luz dos
+// nós), profundidade (sombra/rampa) e o "vidro escuro" do painel (topo → base).
+// 3 climas: Neon Esportivo · Luxo Noturno · Contraste Cinematográfico.
+const SKILL_TREE_THEMES=[
+  // ⚡ NEON ESPORTIVO — vibrante, energia de jogo competitivo
+  {id:'neon-coral',   clima:'neon', nome:'Coral Neon',    d:'#FF5A66',s:'#8A1A2B',pt:'#2A0D15',pb:'#120609'},
+  {id:'neon-ambar',   clima:'neon', nome:'Âmbar Neon',    d:'#FFB347',s:'#8A5314',pt:'#241505',pb:'#100A02'},
+  {id:'neon-magenta', clima:'neon', nome:'Magenta Neon',  d:'#FF5EC8',s:'#8E1163',pt:'#200A1C',pb:'#0E040C'},
+  {id:'neon-ciano',   clima:'neon', nome:'Ciano Neon',    d:'#4DE8FF',s:'#0A6382',pt:'#07202B',pb:'#031017'},
+  {id:'neon-esmeralda',clima:'neon',nome:'Esmeralda Neon',d:'#4ADE80',s:'#12A150',pt:'#07230F',pb:'#03120A'},
+  // 🌙 LUXO NOTURNO — sofisticado, conversa com luz quente e cenário de mesa
+  {id:'luxo-vinho',   clima:'luxo', nome:'Vinho Noturno', d:'#C4505E',s:'#6E1834',pt:'#220B12',pb:'#10050A'},
+  {id:'luxo-bronze',  clima:'luxo', nome:'Bronze Noturno',d:'#C9964F',s:'#7A5218',pt:'#1F1508',pb:'#0F0B03'},
+  {id:'luxo-ameixa',  clima:'luxo', nome:'Ameixa Noturna',d:'#B06BC9',s:'#5B2C6E',pt:'#180B1E',pb:'#0B040E'},
+  {id:'luxo-petroleo',clima:'luxo', nome:'Petróleo Noturno',d:'#4FA8B8',s:'#1F5B66',pt:'#071A1F',pb:'#030C0F'},
+  {id:'luxo-musgo',   clima:'luxo', nome:'Musgo Noturno', d:'#8FB05C',s:'#4A6122',pt:'#131C08',pb:'#090E04'},
+  // 🎬 CONTRASTE CINEMATOGRÁFICO — cores raras, brilho reservado pra moments-chave
+  {id:'cine-escarlate',clima:'cine',nome:'Escarlate',     d:'#E23A3A',s:'#7A1414',pt:'#200808',pb:'#0E0303'},
+  {id:'cine-lilas',   clima:'cine', nome:'Lilás Queimado',d:'#C29AEA',s:'#6E4A9E',pt:'#150C20',pb:'#0A0510'},
+  {id:'cine-rosa',    clima:'cine', nome:'Rosa Queimado', d:'#E88AA0',s:'#9E4A62',pt:'#1E0A10',pb:'#0E0507'},
+  {id:'cine-turquesa',clima:'cine', nome:'Turquesa',      d:'#3ED8C3',s:'#0F7A6E',pt:'#06181A',pb:'#020B0C'},
+  {id:'cine-oliva',   clima:'cine', nome:'Oliva Luminosa',d:'#C9D45E',s:'#6E7A1F',pt:'#161A05',pb:'#0B0D03'},
+];
+const TREE_THEME_CLIMAS={neon:'⚡ Neon Esportivo',luxo:'🌙 Luxo Noturno',cine:'🎬 Contraste Cinematográfico'};
+function treeTheme(tree){return tree&&tree.tema?SKILL_TREE_THEMES.find(t=>t.id===tree.tema):null;}
 // Clima da paleta: define como o nó é iluminado (neon vibrante · pastel difuso · metal clássico)
 function skPalStyle(pal){const pp=SKILL_PALETTE_PRESETS.find(p=>p.d===(pal&&pal.d)&&p.s===(pal&&pal.s));return pp?pp.st:'metal';}
 // Prévia do seletor: cada estilo tem seu próprio degradê de swatch
@@ -2037,10 +2063,18 @@ function palSwatchBg(pp){
   return`radial-gradient(circle at 34% 24%, ${_mix(pp.d,'#FFFFFF',.78)} 0%, ${pp.d} 44%, ${pp.s} 100%)`;
 }
 function treePalette(tree){
+  const th=treeTheme(tree);
+  if(th)return{d:th.d,s:th.s,tema:th};
   if(tree&&tree.destaque)return{d:tree.destaque,s:tree.secundaria||tree.destaque};
   if(tree&&SKILL_PALETTES[tree.id])return SKILL_PALETTES[tree.id];
   const c=(tree&&tree.cor)||SKILL_GOLD;
-  return{d:c,s:c};
+  return{d:c,s:c,tema:null};
+}
+// Fundo "vidro escuro" da árvore: painel translúcido na cor do tema + blur.
+// Mantém o background do app visível (intenção do usuário) com leitura protegida.
+function treeGlassBg(th){
+  if(!th)return null;
+  return`linear-gradient(180deg, ${_rgba(th.pt,0.72)}, ${_rgba(th.pb,0.80)})`;
 }
 // Parâmetros visuais editáveis pelo usuário (painel de personalização)
 const DEF_STYLE={preset:'templo',glow:1,auraStep:5,neon:0.9,moldura:true,entalhes:true,louros:true,fundoTema:true,fundoIntensidade:1,semEmoji:false,vida:true,ramoFundo:1,somenteRamoFundo:false};
@@ -6443,14 +6477,16 @@ function SkillFormModal({open,onClose,onSave,init,subcats,maxTier,allSkills}){
 
 function TreeFormModal({open,onClose,onSave,onDelete,init}){
   const ouro=SKILL_PALETTE_PRESETS.find(p=>p.nome==='Ouro')||SKILL_PALETTE_PRESETS[0];
-  const blank={nome:'',emoji:'🌳',destaque:ouro.d,secundaria:ouro.s};
+  const blank={nome:'',emoji:'🌳',destaque:ouro.d,secundaria:ouro.s,tema:null};
   const[f,setF]=useState(init||blank);
-  useEffect(()=>{setF(init||blank);},[open]);
+  useEffect(()=>{setF({...blank,...(init||{})});},[open]);
   function save(){if(!f.nome.trim())return;onSave({...f,cor:f.destaque});onClose();}
   // degradê: destaque (luz) + profundidade (sombra). A rampa dos níveis sai daí.
-  const dst=f.destaque||SKILL_GOLD, sec=f.secundaria||dst;
+  // tema ativo → as cores vêm do tema; cores livres só valem sem tema
+  const th=f.tema?SKILL_TREE_THEMES.find(t=>t.id===f.tema):null;
+  const dst=th?th.d:(f.destaque||SKILL_GOLD), sec=th?th.s:(f.secundaria||dst);
   const ramp=skillLightRamp({d:dst,s:sec}).slice().reverse();   // nível 1 → máximo
-  const setPal=(a,b)=>setF(p=>({...p,destaque:a,secundaria:b,cor:a}));
+  const setPal=(a,b)=>setF(p=>({...p,destaque:a,secundaria:b,cor:a,tema:null}));
   const isPreset=SKILL_PALETTE_PRESETS.some(pp=>pp.d===dst&&pp.s===sec);
   const colorField=(label,val,on)=>(
     <label style={{display:'flex',alignItems:'center',gap:7,padding:'5px 9px',borderRadius:8,background:'var(--card2)',border:'1px solid var(--bd2)',cursor:'pointer'}}>
@@ -6464,6 +6500,36 @@ function TreeFormModal({open,onClose,onSave,onDelete,init}){
       <Fld label="Emoji"><input value={f.emoji}onChange={e=>setF(p=>({...p,emoji:e.target.value}))}maxLength={4}/></Fld>
       <Fld label="Nome"><input value={f.nome}onChange={e=>setF(p=>({...p,nome:e.target.value}))}placeholder="Ex: Violão"/></Fld>
     </div>
+    <Fld label="Tema da árvore">
+      {/* temas = identidade de cor completa: nós, rampa, borda e vidro dos painéis */}
+      <div className="fcb"style={{marginBottom:6}}>
+        <span className="st-label">Temas prontos · {SKILL_TREE_THEMES.length}</span>
+        {f.tema&&<button className="btn btn-gh"style={{padding:'3px 9px',fontSize:'.66rem'}}onClick={()=>setF(p=>({...p,tema:null}))}>usar cores livres</button>}
+      </div>
+      {[['neon','⚡ Neon Esportivo'],['luxo','🌙 Luxo Noturno'],['cine','🎬 Contraste Cinematográfico']].map(([ck,lab])=>(
+        <div key={ck}style={{marginBottom:9}}>
+          <div style={{fontFamily:'var(--fm)',fontSize:'.56rem',letterSpacing:'.14em',textTransform:'uppercase',color:'var(--tx4)',marginBottom:5}}>{lab}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(120px,1fr))',gap:7}}>
+            {SKILL_TREE_THEMES.filter(t=>t.clima===ck).map(t=>{
+              const on=f.tema===t.id;
+              return<div key={t.id}title={t.nome}onClick={()=>setF(p=>({...p,tema:on?null:t.id,destaque:t.d,secundaria:t.s,cor:t.d}))}
+                style={{cursor:'pointer',borderRadius:9,padding:'8px 9px',border:`1.5px solid ${on?t.d:(t.d+'44')}`,background:`linear-gradient(180deg, ${_rgba(t.pt,0.9)}, ${_rgba(t.pb,0.95)})`,boxShadow:on?`0 0 12px ${t.d}66`:'none',transform:on?'scale(1.03)':'none',transition:'all .15s'}}>
+                <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:5}}>
+                  <span style={{width:12,height:12,borderRadius:'50%',background:`radial-gradient(circle at 34% 30%, ${_mix(t.d,'#FFFFFF',.5)}, ${t.d} 55%, ${t.s})`,boxShadow:`0 0 7px ${t.d}aa`,flexShrink:0}}/>
+                  <span style={{fontFamily:'var(--serif)',fontSize:'.64rem',fontWeight:700,letterSpacing:'.04em',color:t.d,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t.nome}</span>
+                </div>
+                {/* mini prévia: faixa de "vidro" do painel + nó */}
+                <div style={{height:14,borderRadius:4,background:`linear-gradient(180deg, ${_rgba(t.pt,0.65)}, ${_rgba(t.pb,0.85)})`,border:`1px solid ${t.d}55`,display:'flex',alignItems:'center',padding:'0 5px',gap:3}}>
+                  <span style={{width:6,height:6,borderRadius:'50%',background:t.d,boxShadow:`0 0 4px ${t.d}`}}/>
+                  <span style={{flex:1,height:2,borderRadius:2,background:`linear-gradient(90deg, ${t.s}, ${t.d})`,opacity:.8}}/>
+                  <span style={{width:6,height:6,borderRadius:'50%',background:t.s}}/>
+                </div>
+              </div>;
+            })}
+          </div>
+        </div>
+      ))}
+    </Fld>
     <Fld label="Degradê da área">
       {/* prévia ao vivo: orbe, nome e a rampa de luz que os níveis vão percorrer */}
       <div style={{display:'flex',alignItems:'center',gap:14,padding:'12px 12px',borderRadius:10,marginTop:4,marginBottom:12,background:`linear-gradient(135deg, ${_rgba(sec,.18)}, rgba(0,0,0,.28))`,border:`1px solid ${_rgba(dst,.35)}`}}>
@@ -6731,8 +6797,11 @@ function SkillTreeSection({st,setSt,setTab}){
   // fundo da coluna (subcategoria): 0 = vidro (deixa o fundo do app aparecer),
   // 1 = sólido (a leitura dos nós não briga com a imagem de fundo)
   const rf=Math.max(0,Math.min(1,stl.ramoFundo!=null?stl.ramoFundo:1));
-  const rTop=_mix('#0C1726',pal.s,0.14),rBot='#070C15';
+  // tema definido → o painel usa o "vidro escuro" do tema (topo→base da própria paleta);
+  // sem tema → mantém o vidro neutro azul-marinho de sempre
+  const rTop=pal.tema?pal.tema.pt:_mix('#0C1726',pal.s,0.14),rBot=pal.tema?pal.tema.pb:'#070C15';
   const branchBg=`linear-gradient(180deg, ${_rgba(rTop,(0.10+rf*0.90).toFixed(2))}, ${_rgba(rBot,(0.22+rf*0.78).toFixed(2))})`;
+  const branchBlur=pal.tema?'blur(9px) saturate(1.15)':'none';
   const branchBorder=`1.5px solid ${pal.d}${_ah(Math.min(0.95,0.3+neon*0.32))}`;
   const branchGlow=`0 0 ${Math.round(5+neon*13)}px ${pal.d}${_ah(Math.min(0.75,neon*0.4))}, inset 0 0 ${Math.round(neon*16)}px ${pal.s}${_ah(Math.min(0.45,neon*0.18))}`;
 
@@ -6747,8 +6816,8 @@ function SkillTreeSection({st,setSt,setTab}){
       <button className="st-chip"onClick={()=>{setEditTree(null);setTreeModal(true);}}>＋</button>
     </div>
 
-    {/* Cabeçalho da árvore */}
-    <div className="st-panel"style={{border:`1px solid ${pal.d}55`,boxShadow:`inset 0 0 30px ${pal.s}22`}}>
+    {/* Cabeçalho da árvore — mesmo "vidro escuro" do tema das colunas */}
+    <div className="st-panel"style={pal.tema?{background:treeGlassBg(pal.tema),backdropFilter:'blur(10px) saturate(1.15)',WebkitBackdropFilter:'blur(10px) saturate(1.15)',border:`1px solid ${pal.d}55`,boxShadow:`inset 0 0 30px ${_rgba(pal.s,0.18)}`}:{border:`1px solid ${pal.d}55`,boxShadow:`inset 0 0 30px ${pal.s}22`}}>
       <div style={{position:'absolute',top:-14,right:-4,fontSize:'5.4rem',opacity:.12,userSelect:'none',pointerEvents:'none',filter:`drop-shadow(0 0 8px ${pal.d})`}}>{tree.emoji}</div>
       <div className="fcb mb10">
         <div className="fc g10">
@@ -6798,7 +6867,7 @@ function SkillTreeSection({st,setSt,setTab}){
         const colDom=col.skills.filter(s=>(s.nivel||0)>=(s.maxNivel||1)).length;
         const colTot=col.skills.length;
         const colRelated=focusOn&&col.skills.some(s=>relatedIds.has(s.id));
-        return<div key={col.sc.id}className={"st-branch-col"+(colRelated?" st-col-related":"")}style={{display:'flex',flexDirection:'column',alignItems:'stretch',minHeight:adaptiveMinHeight,background:branchBg,border:branchBorder,borderRadius:12,boxShadow:branchGlow,padding:'10px 8px 8px',transition:'all 0.3s ease',overflow:'visible',flex:'0 0 auto',width:'fit-content',minWidth:'220px',maxWidth:'460px'}}>
+        return<div key={col.sc.id}className={"st-branch-col"+(colRelated?" st-col-related":"")}style={{display:'flex',flexDirection:'column',alignItems:'stretch',minHeight:adaptiveMinHeight,background:branchBg,backdropFilter:branchBlur,WebkitBackdropFilter:branchBlur,border:branchBorder,borderRadius:12,boxShadow:branchGlow,padding:'10px 8px 8px',transition:'all 0.3s ease',overflow:'visible',flex:'0 0 auto',width:'fit-content',minWidth:'220px',maxWidth:'460px'}}>
           {/* cabeçalho da coluna */}
           <div className="fc"style={{justifyContent:'space-between',alignItems:'center',gap:6,minHeight:30,marginBottom:10,padding:'0 4px 6px',borderBottom:`1px solid ${pal.d}25`}}>
             <div className="fc g6"style={{flex:1,minWidth:0}}>
