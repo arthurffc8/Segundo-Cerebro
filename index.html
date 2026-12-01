@@ -481,8 +481,10 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .st-label{font-family:var(--serif);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#d3b76f;}
 /* ══ SISTEMA DE HABILIDADES — medalhão em camadas ══
    Um círculo por habilidade; cada faixa (lv/max) SOMA uma marca e um movimento novos:
-   0 adormecido · 1 círculo aceso · 2 hexágono com contorno interno · 3 estrela de 6 pontas ·
-   4 estrela de 8 pontas pulsante · 5 estrela dourada de 10 pontas com auréola.
+   0 adormecido · 1 círculo aceso · 2 círculo com 4 cortes · 3 hexágono arredondado ·
+   4 estrela de 8 pontas pulsante · 5 emblema dourado de 10 pontas com auréola.
+   As formas se MORFAM entre si (mesmos 48 vértices): o círculo ganha cortes, os
+   cortes viram cantos do hexágono, os cantos esticam em pontas de estrela.
    O FORMATO e o tamanho também mudam conforme a maestria (--sk-shape).
    Movimento sempre em cubic-bezier(.4,0,.2,1) (rotações contínuas em linear). */
 .skill-tree-body{position:relative;padding:16px 0 6px;--ease-sk:cubic-bezier(.4,0,.2,1);}
@@ -497,7 +499,7 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 /* forma da faixa (clip-path) + brilho via drop-shadow no invólucro, que respeita o recorte */
 .sk-shape{position:relative;width:100%;height:100%;z-index:1;filter:drop-shadow(0 0 var(--sk-bloom,0px) var(--sk-glow,transparent));transition:filter .4s var(--ease-sk);}
 .skill-frame{position:relative;box-sizing:border-box;width:100%;height:100%;border-radius:50%;padding:var(--sk-thick,3px);z-index:1;clip-path:var(--sk-shape,circle(50%));background:conic-gradient(var(--sk-c) 0 var(--sk-p,0deg),rgba(148,163,184,.13) var(--sk-p,0deg) 360deg);transition:clip-path .7s var(--ease-sk),padding .4s var(--ease-sk);}
-.skill-well{position:relative;width:100%;height:100%;border-radius:50%;clip-path:var(--sk-shape,circle(50%));transition:clip-path .7s var(--ease-sk);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--sk-well,#0d131d),#0b1019;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -6px 12px rgba(0,0,0,.35);}
+.skill-well{position:relative;width:100%;height:100%;border-radius:50%;clip-path:var(--sk-shape,circle(50%));transition:clip-path .7s var(--ease-sk);overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--sk-well,#0d131d);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -6px 12px rgba(0,0,0,.4),inset 0 0 14px rgba(0,0,0,.25);backdrop-filter:blur(5px) saturate(1.1);-webkit-backdrop-filter:blur(5px) saturate(1.1);}
 .skill-core{position:relative;z-index:3;font-size:1.4rem;line-height:1;display:flex;align-items:center;justify-content:center;transition:opacity .4s var(--ease-sk),filter .4s var(--ease-sk);}
 .sk-s0 .skill-core{font-size:1.15rem;}
 .sk-s1 .skill-core{font-size:1.28rem;}
@@ -505,7 +507,7 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .sk-s4 .skill-core{font-size:1.52rem;}
 .sk-s5 .skill-core{font-size:1.62rem;filter:drop-shadow(0 1px 1px rgba(90,60,10,.5));}
 .skill-core .sk-roman{font-family:var(--serif);font-size:.82rem;font-weight:700;color:var(--sk-c);}
-.sk-s5 .skill-core .sk-roman{color:#5a3d0c;}
+.sk-s5 .skill-core .sk-roman{color:#6b521a;}
 .sk-center-mark{position:absolute;left:50%;top:50%;z-index:2;pointer-events:none;transform:translate(-50%,-50%);}
 .sk-mark-point{z-index:4;width:5px;height:5px;border-radius:50%;background:var(--sk-hot);box-shadow:0 0 5px 2px var(--sk-c),0 0 12px var(--sk-c);}
 .sk-mark-tripartite{width:72%;height:72%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));}
@@ -517,10 +519,10 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .sk-mark-explosion{width:94%;height:94%;background:radial-gradient(circle,#fff 0 4%,var(--sk-hot) 7%,var(--sk-c) 17%,transparent 68%);filter:drop-shadow(0 0 7px var(--sk-c));animation:sk-explosion 1.8s cubic-bezier(.2,.7,.3,1) infinite;}
 .sk-mark-explosion::before{content:'';position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 8deg,var(--sk-hot) 9deg 11deg,transparent 12deg 38deg,var(--sk-hot) 39deg 41deg,transparent 42deg 82deg,var(--sk-hot) 83deg 85deg,transparent 86deg 128deg,var(--sk-hot) 129deg 131deg,transparent 132deg 178deg,var(--sk-hot) 179deg 181deg,transparent 182deg 218deg,var(--sk-hot) 219deg 221deg,transparent 222deg 268deg,var(--sk-hot) 269deg 271deg,transparent 272deg 308deg,var(--sk-hot) 309deg 311deg,transparent 312deg);-webkit-mask:radial-gradient(circle,transparent 0 28%,#000 38% 72%,transparent 82%);mask:radial-gradient(circle,transparent 0 28%,#000 38% 72%,transparent 82%);}
 @keyframes sk-explosion{0%,100%{transform:translate(-50%,-50%) scale(.78);opacity:.62;}48%{transform:translate(-50%,-50%) scale(1.08);opacity:1;}60%{transform:translate(-50%,-50%) scale(.96);opacity:.9;}}
-.sk-mark-heraldic{width:88%;height:88%;filter:drop-shadow(0 0 3px rgba(247,210,104,.65));}
-.sk-mark-heraldic .sk-heraldic-fill{fill:rgba(103,69,11,.48);stroke:#f6d77e;stroke-width:2.4;}
-.sk-mark-heraldic .sk-heraldic-line{fill:none;stroke:#fff0bd;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;}
-.sk-mark-heraldic .sk-heraldic-detail{fill:none;stroke:#d9a83e;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
+.sk-mark-heraldic{width:88%;height:88%;filter:drop-shadow(0 0 3px rgba(240,222,170,.7));}
+.sk-mark-heraldic .sk-heraldic-fill{fill:rgba(122,96,38,.42);stroke:#f2e2b4;stroke-width:2.4;}
+.sk-mark-heraldic .sk-heraldic-line{fill:none;stroke:#fffbe9;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;}
+.sk-mark-heraldic .sk-heraldic-detail{fill:none;stroke:#cba95c;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
 .sk-edge-dots{position:absolute;inset:0;width:100%;height:100%;z-index:4;overflow:visible;pointer-events:none;}
 .sk-edge-dots circle{fill:var(--sk-hot);stroke:var(--sk-c);stroke-width:2;filter:drop-shadow(0 0 3px var(--sk-glow));}
 @keyframes sk-spin{to{transform:rotate(360deg);}}
@@ -556,13 +558,13 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .sk-o2 i{width:4px;height:4px;margin:-2px;transform:rotate(var(--a)) translateY(calc(var(--sk-size,48px) / -2 - 15px));}
 /* 5 : MAESTRIA — aro de ouro girando, raios de luz atrás, reflexo varrendo o miolo */
 .sk-s5 .skill-frame{background:none;}
-.sk-s5 .skill-frame::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(from 0deg,#f9e9b8,#d9a83e,#8a6a1f,#e8b84b,#fff3c4,#b8862a,#f9e9b8);animation:sk-spin 6s linear infinite;}
+.sk-s5 .skill-frame::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(from 0deg,#fdf8e8,#e7c987,#9a7a35,#f3dfae,#fffdf4,#c2a15a,#fdf8e8);animation:sk-spin 6s linear infinite;}
 .sk-s5 .skill-frame{isolation:isolate;}
-.sk-s5 .skill-well::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-130%);animation:sk-glint 4.2s var(--ease-sk) infinite;}
+.sk-s5 .skill-well::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,253,244,.72) 50%,transparent 65%);transform:translateX(-130%);animation:sk-glint 4.2s var(--ease-sk) infinite;}
 @keyframes sk-glint{0%,55%{transform:translateX(-130%);}100%{transform:translateX(130%);}}
 .sk-rays{position:absolute;inset:-20px;border-radius:50%;z-index:0;pointer-events:none;background:repeating-conic-gradient(rgba(247,210,104,.4) 0 5deg,transparent 5deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 62%,transparent 100%);mask:radial-gradient(closest-side,transparent 52%,#000 62%,transparent 100%);animation:sk-spin 22s linear infinite;}
-.sk-s5 .sk-halo{border-color:rgba(247,210,104,.5);box-shadow:0 0 10px rgba(247,210,104,.22);}
-.sk-s5 .sk-orb::before{content:'';position:absolute;inset:-10px;z-index:0;border:1px solid rgba(247,210,104,.45);border-radius:50%;pointer-events:none;animation:sk-aura-pulse 2.6s ease-in-out infinite;}
+.sk-s5 .sk-halo{border-color:rgba(240,222,170,.5);box-shadow:0 0 10px rgba(240,222,170,.25);}
+.sk-s5 .sk-orb::before{content:'';position:absolute;inset:-10px;z-index:0;border:1px solid rgba(240,222,170,.45);border-radius:50%;pointer-events:none;animation:sk-aura-pulse 2.6s ease-in-out infinite;}
 @keyframes sk-aura-pulse{0%,100%{transform:scale(.9);opacity:.4;box-shadow:0 0 8px rgba(247,210,104,.18);}50%{transform:scale(1.12);opacity:1;box-shadow:0 0 24px rgba(247,210,104,.55);}}
 .sk-maxcrown{position:absolute;left:50%;top:-14px;width:22px;height:16px;margin-left:-11px;z-index:6;pointer-events:none;animation:sk-crownfloat var(--sk-beat) var(--ease-sk) infinite;}
 @keyframes sk-crownfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
@@ -1993,7 +1995,7 @@ const DEF_BADGES=[
   {id:'b8',emoji:'🌙',name:'Consistência',desc:'21 dias de hábitos no mês',auto:true,type:'month_habits',threshold:21,unlocked:false},
 ];
 // ── SKILL TREES ──────────────────────────────────────────────────────────────
-const SKILL_GOLD='#e8b84b';
+const SKILL_GOLD='#f0d488';
 const SKILL_NAME_COLOR='#F2EFE7'; // off-white: nome da habilidade legível sobre qualquer fundo
 const SKILL_GOLD_HI='#f7d268';
 const _S=(id,emoji,nome,maxNivel,tier,nivel,sub,levels)=>({id,emoji,nome,maxNivel,tier,nivel:nivel||0,subcat:sub||'',desc:'',levels:levels||null});
@@ -6189,21 +6191,59 @@ function _skPoly(pts){ // espalha os 48 pontos igualmente pelos lados → os can
 function _skStar(n,inner){ // n pontas (uma no topo), vales em inner × raio
   return Array.from({length:n*2},(_,i)=>{const r=i%2?inner:1,a=-Math.PI/2+i*Math.PI/n;return[50+50*r*Math.cos(a),50+50*r*Math.sin(a)];});
 }
-const SKILL_CIRCLE=_skPoly(Array.from({length:_SK_N},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/_SK_N;return[50+50*Math.cos(a),50+50*Math.sin(a)];}));
+const SKILL_CIRCLE_PTS=Array.from({length:_SK_N},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/_SK_N;return[50+50*Math.cos(a),50+50*Math.sin(a)];});
+const SKILL_CIRCLE=_skPoly(SKILL_CIRCLE_PTS);
 const SKILL_HEX_POINTS=[[50,0],[93,25],[93,75],[50,100],[7,75],[7,25]];
+// Círculo com 4 cortes (nível 2 · "fundamento"): o círculo perde fatias finas nos
+// pontos diagonais — as primeiras facetas antes do hexágono. Mantém 48 pontos.
+function _skCutCircle(pts,d){
+  const cuts=[Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4];
+  return pts.map(([x,y])=>{
+    const dx=x-50,dy=y-50,r=Math.hypot(dx,dy),a=(Math.atan2(dy,dx)+2*Math.PI)%(2*Math.PI);
+    let maxR=50;
+    cuts.forEach(c=>{
+      let da=Math.abs(a-c);if(da>Math.PI)da=2*Math.PI-da;
+      if(da<Math.PI/4)maxR=Math.min(maxR,d/Math.cos(da));
+    });
+    if(r<=maxR)return[x,y];
+    const k=maxR/r;return[50+dx*k,50+dy*k];
+  });
+}
+// Polígono com cantos arredondados (nível 3 · "desenvolvimento"): desloca pra
+// dentro ao longo das arestas e liga com curva quadrática no vértice.
+function _skRoundPoly(pts,round,perCorner){
+  const n=pts.length,out=[];
+  for(let i=0;i<n;i++){
+    const p=pts[i],prev=pts[(i-1+n)%n],next=pts[(i+1)%n];
+    const A=[p[0]+(prev[0]-p[0])*round,p[1]+(prev[1]-p[1])*round];
+    const B=[p[0]+(next[0]-p[0])*round,p[1]+(next[1]-p[1])*round];
+    for(let k=0;k<perCorner;k++){
+      const t=k/perCorner,mt=1-t;
+      out.push([mt*mt*A[0]+2*mt*t*p[0]+t*t*B[0],mt*mt*A[1]+2*mt*t*p[1]+t*t*B[1]]);
+    }
+  }
+  return out;
+}
+const SKILL_CUTCIRCLE=_skPoly(_skCutCircle(SKILL_CIRCLE_PTS,40));
+const SKILL_ROUNDHEX=_skPoly(_skRoundPoly(SKILL_HEX_POINTS,0.30,8));
 // Quatro vértices intermediários mantêm o mesmo total de pontos das outras formas.
 const SKILL_STAR10_POINTS=_skStar(10,.89).flatMap((p,i,pts)=>{
   if(i%5!==0)return[p];
   const q=pts[(i+1)%pts.length];
   return[p,[(p[0]+q[0])/2,(p[1]+q[1])/2]];
 });
+// Progressão de forma (a silhueta conta o nível de longe; o clip-path MORFA entre
+// faixas porque todas as formas têm os mesmos 48 vértices):
+// 0 semente (círculo) → 1 início (círculo aceso) → 2 fundamento (círculo com 4 cortes)
+// → 3 desenvolvimento (hexágono arredondado) → 4 domínio (estrela de 8 pontas)
+// → 5 maestria (emblema dourado de 10 pontas).
 const SKILL_SHAPES=[
   SKILL_CIRCLE,                                                         // 0 adormecido · semente (círculo)
-  SKILL_CIRCLE,                                                         // 1 aceso · círculo
-  _skPoly(SKILL_HEX_POINTS),                                            // 2 hexágono · borda interna dupla
-  _skPoly(_skStar(6,.62)),                                              // 3 ápice inicial · estrela de 6 pontas
-  _skPoly(_skStar(8,.62)),                                              // 4 ápice · estrela radiante de 8 pontas
-  _skPoly(SKILL_STAR10_POINTS),                                        // 5 maestria · estrela dourada de 10 pontas
+  SKILL_CIRCLE,                                                         // 1 início · círculo aceso
+  SKILL_CUTCIRCLE,                                                      // 2 fundamento · círculo com 4 cortes
+  SKILL_ROUNDHEX,                                                       // 3 desenvolvimento · hexágono arredondado
+  _skPoly(_skStar(8,.62)),                                              // 4 domínio · estrela de 8 pontas
+  _skPoly(SKILL_STAR10_POINTS),                                        // 5 maestria · emblema dourado de 10 pontas
 ];
 function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen,onLevel}){
   const max=skill.maxNivel||1;
@@ -6227,19 +6267,25 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
   //  Hierarquia: tamanho (46 → 70px) e espessura do aro (2 → 4.5px) crescem a cada faixa.
   const pct=max>0?Math.min(1,lv/max):0;
   const stage=locked||pct<=0?0:pct<=0.2?1:pct<=0.4?2:pct<=0.6?3:pct<=0.8?4:5;
-  const ringCount=stage===2?1:stage===3?2:stage===4?2:0;
-  const ringShape=ringCount?(stage===2?SKILL_HEX_POINTS:stage===3?_skStar(6,.62):_skStar(8,.62)).map(p=>p.join(',')).join(' '):'';
-  const edgeDots=stage===2?[[93,25],[7,75]]:stage===3?[[50,0],[93.3,75],[6.7,75]]:[];
+  // anéis internos: hexágono ganha 1 linha interna, estrela de 8 pontas ganha contorno duplo
+  const ringCount=stage===3?1:stage===4?2:0;
+  const ringShape=ringCount?(stage===3?SKILL_HEX_POINTS:_skStar(8,.62)).map(p=>p.join(',')).join(' '):'';
+  // marcas externas: 4 cortes no fundamento, 6 vértices no hexágono
+  const edgeDots=stage===2
+    ?[[79,21],[79,79],[21,79],[21,21]]
+    :stage===3?[[50,0],[93,25],[93,75],[50,100],[7,75],[7,25]]:[];
   const accent=(locked||stage===0)?'#4A5568':stage>=5?SKILL_GOLD:d;
   const hot=_mix(accent,'#FFFFFF',.55);
   const maxHi=_mix(SKILL_GOLD,'#FFFFFF',0.45);
 
   const aHot=[0,.16,.3,.55,.66,0][stage],aMid=[0,.05,.14,.32,.42,0][stage];
-  const wellBg=locked?'rgba(6,10,18,.35)':stage===0
-    ?'radial-gradient(circle at 50% 32%, #182131 0%, #0b1019 100%)'
+  // miolo em "vidro escuro": camadas translúcidas na cor da faixa sobre o
+  // background do app — o cenário atravessa o medalhão em todos os níveis.
+  const wellBg=locked?'rgba(6,10,18,.30)':stage===0
+    ?`radial-gradient(circle at 50% 32%, ${_rgba('#182131',.55)} 0%, ${_rgba('#0b1019',.62)} 100%)`
     :stage>=5
-    ?'radial-gradient(circle at 50% 30%, #fff3c4 0%, #f0c95c 40%, #b8862a 80%, #7a5512 100%)'
-    :`radial-gradient(circle at 50% 30%, ${_rgba(_mix(accent,'#FFFFFF',.25),aHot)} 0%, ${_rgba(accent,aMid)} 50%, #0a0f18 100%)`;
+    ?'radial-gradient(circle at 50% 30%, rgba(255,246,214,.88) 0%, rgba(244,212,120,.86) 38%, rgba(178,128,40,.85) 78%, rgba(96,64,14,.88) 100%)'
+    :`radial-gradient(circle at 50% 30%, ${_rgba(_mix(accent,'#FFFFFF',.25),aHot*.72)} 0%, ${_rgba(accent,aMid*.7)} 50%, rgba(10,15,24,.66) 100%)`;
   const glowK=locked?0:[0,.2,.3,.45,.6,.75][stage];
 
   // subiu de faixa → explosão de luz (só na mudança; abrir a tela não dispara)
@@ -6818,28 +6864,17 @@ function SkillTreeSection({st,setSt,setTab}){
 
     {/* Cabeçalho da árvore — mesmo "vidro escuro" do tema das colunas */}
     <div className="st-panel"style={pal.tema?{background:treeGlassBg(pal.tema),backdropFilter:'blur(10px) saturate(1.15)',WebkitBackdropFilter:'blur(10px) saturate(1.15)',border:`1px solid ${pal.d}55`,boxShadow:`inset 0 0 30px ${_rgba(pal.s,0.18)}`}:{border:`1px solid ${pal.d}55`,boxShadow:`inset 0 0 30px ${pal.s}22`}}>
-      <div style={{position:'absolute',top:-14,right:-4,fontSize:'5.4rem',opacity:.12,userSelect:'none',pointerEvents:'none',filter:`drop-shadow(0 0 8px ${pal.d})`}}>{tree.emoji}</div>
-      <div className="fcb mb10">
-        <div className="fc g10">
-          <span style={{fontSize:'1.9rem',filter:`drop-shadow(0 0 6px ${pal.d}88)`}}>{tree.emoji}</span>
-          <div>
-            <div className="st-title"style={{fontSize:'1.5rem',color:pal.d,textShadow:`0 0 12px ${pal.d}66`}}>{tree.nome}</div>
-            <div className="st-sub">{dominadas} dominadas · {tree.skills.length} habilidades</div>
-          </div>
-        </div>
-        <div className="fc g4">
-          <button className="btn-ic"style={{color:pal.d,fontSize:'.9rem'}}onClick={addSubcat}title="Nova subcategoria (coluna)">➕</button>
-          <button className="btn-ic"style={{color:showRadar?pal.d:'#5C6B7C'}}onClick={()=>setShowRadar(v=>!v)}title="Radar de maestria">🧭</button>
-          <button className="btn-ic"style={{color:showStyle?pal.d:'#5C6B7C'}}onClick={()=>setShowStyle(v=>!v)}title="Personalizar visual">🎨</button>
-          <button className="btn-ic"style={{color:pal.d}}onClick={()=>{setEditTree(tree);setTreeModal(true);}}>✏️</button>
-        </div>
+      <div style={{position:'absolute',top:-14,right:-4,fontSize:'5.4rem',opacity:.1,userSelect:'none',pointerEvents:'none',filter:`drop-shadow(0 0 8px ${pal.d})`}}>{tree.emoji}</div>
+      {/* cabeçalho limpo: nome centralizado, controles discretos no canto */}
+      <div style={{position:'relative',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,padding:'10px 64px'}}>
+        <span style={{fontSize:'1.7rem',filter:`drop-shadow(0 0 6px ${pal.d}88)`,lineHeight:1}}>{tree.emoji}</span>
+        <div className="st-title"style={{fontSize:'1.5rem',color:pal.d,textShadow:`0 0 12px ${pal.d}66`,textAlign:'center',letterSpacing:'.04em'}}>{tree.nome}</div>
       </div>
-      <div className="fcb mb4">
-        <span className="st-label">Maestria geral</span>
-        <span style={{fontFamily:'var(--serif)',fontSize:'.78rem',fontWeight:700,color:pal.d,letterSpacing:'.05em'}}>{totLv}/{totMax} · {pct}%</span>
-      </div>
-      <div style={{height:7,background:'rgba(0,0,0,0.3)',borderRadius:4,overflow:'hidden',border:'1px solid rgba(43,57,76,0.6)'}}>
-        <div style={{height:'100%',width:pct+'%',background:`linear-gradient(90deg,${pal.s},${pal.d})`,borderRadius:4,transition:'width .5s ease',boxShadow:`0 0 8px ${pal.d}`}}/>
+      <div style={{position:'absolute',top:6,right:8,display:'flex',gap:2,opacity:.75}}>
+        <button className="btn-ic"style={{color:pal.d,fontSize:'.9rem'}}onClick={addSubcat}title="Nova subcategoria (coluna)">➕</button>
+        <button className="btn-ic"style={{color:showRadar?pal.d:'#5C6B7C'}}onClick={()=>setShowRadar(v=>!v)}title="Radar de maestria">🧭</button>
+        <button className="btn-ic"style={{color:showStyle?pal.d:'#5C6B7C'}}onClick={()=>setShowStyle(v=>!v)}title="Personalizar visual">🎨</button>
+        <button className="btn-ic"style={{color:pal.d}}onClick={()=>{setEditTree(tree);setTreeModal(true);}}>✏️</button>
       </div>
     </div>
 
