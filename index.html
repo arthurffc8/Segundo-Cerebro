@@ -509,6 +509,34 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .skill-core .sk-roman{font-family:var(--serif);font-size:.82rem;font-weight:700;color:var(--sk-c);}
 .sk-s5 .skill-core .sk-roman{color:#6b521a;}
 .sk-center-mark{position:absolute;left:50%;top:50%;z-index:2;pointer-events:none;transform:translate(-50%,-50%);}
+
+
+/* Nv.2: uma faceta diagonal sutil */
+
+
+
+
+
+
+/* reflexo especular (nv.4+) — lente fixa no canto superior esquerdo */
+
+50%{transform:translate(8%,6%);}}
+/* ===== CAMADAS DO ANEL (espessura/massa progressiva) =====
+   nv1: anel fino simples · nv2: anel duplo · nv3: duplo + miolo com gradiente radial
+   nv4: contorno triplo · nv5: anel metálico com relevo (já definido acima) */
+/* nv2+: contorno externo fino (2º anel) — pendurado no .sk-shape p/ não ser cortado pelo clip-path */
+.sk-s2 .sk-shape::after,.sk-s3 .sk-shape::after,.sk-s4 .sk-shape::after{content:'';position:absolute;inset:-2.5px;border-radius:50%;border:1px solid var(--sk-ring-line,rgba(255,255,255,.25));pointer-events:none;z-index:0;}
+/* nv4: 3º contorno, mais distante e tracejado (facetado) */
+.sk-s4 .sk-shape::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px dashed var(--sk-ring-line,rgba(255,255,255,.18));pointer-events:none;z-index:0;}
+/* nv3+: miolo com gradiente radial (profundidade de gema) */
+.sk-s3 .skill-well,.sk-s4 .skill-well{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.14) 0%,var(--sk-well,#0d131d) 55%),radial-gradient(circle at 50% 115%,var(--sk-glow,transparent) 0%,transparent 60%),var(--sk-well,#0d131d);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -7px 14px rgba(0,0,0,.5),inset 0 0 18px rgba(0,0,0,.3);}
+/* nv5: relevo metálico no aro dourado */
+.sk-s5 .skill-frame{box-shadow:inset 0 1px 1px rgba(255,252,235,.85),inset 0 -2px 3px rgba(90,66,20,.65),0 1px 3px rgba(0,0,0,.5);}
+/* ===== fim camadas do anel ===== */
+/* falhas vazadas — faixa na cor exata do fundo do painel + brilho branco na borda */
+.sk-slit{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;}
+.sk-slit .sk-sl-glow{fill:none;stroke:rgba(255,255,255,.45);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:blur(3px);}
+.sk-slit .sk-sl-line{fill:none;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;}
 .sk-mark-point{z-index:4;width:5px;height:5px;border-radius:50%;background:var(--sk-hot);box-shadow:0 0 5px 2px var(--sk-c),0 0 12px var(--sk-c);}
 .sk-mark-tripartite{width:72%;height:72%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9));}
 .sk-mark-tripartite circle{fill:rgba(5,12,18,.48);stroke:var(--sk-hot);stroke-width:3;}
@@ -6171,6 +6199,8 @@ function skillLock(skill,tree){
   return missing.length?{missing}:null;
 }
 function skillReqLabel(items){return items.map(m=>`${m.skill.nome} nv ${m.need}`).join(' · ');}
+// Camada de facetas internas (textura de gema), progressiva por nível:
+//  nv2 = 1 faceta sutil · nv3 = 3 facetas triangulares · nv4 = 4 facetas + reflexo especular · nv5 = lapidação completa
 function skillReqListLabel(skill,tree){
   const list=(tree&&tree.skills)||[];
   return skillReqs(skill).map(r=>{
@@ -6194,21 +6224,6 @@ function _skStar(n,inner){ // n pontas (uma no topo), vales em inner × raio
 const SKILL_CIRCLE_PTS=Array.from({length:_SK_N},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/_SK_N;return[50+50*Math.cos(a),50+50*Math.sin(a)];});
 const SKILL_CIRCLE=_skPoly(SKILL_CIRCLE_PTS);
 const SKILL_HEX_POINTS=[[50,0],[93,25],[93,75],[50,100],[7,75],[7,25]];
-// Círculo com 4 cortes (nível 2 · "fundamento"): o círculo perde fatias finas nos
-// pontos diagonais — as primeiras facetas antes do hexágono. Mantém 48 pontos.
-function _skCutCircle(pts,d){
-  const cuts=[Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4];
-  return pts.map(([x,y])=>{
-    const dx=x-50,dy=y-50,r=Math.hypot(dx,dy),a=(Math.atan2(dy,dx)+2*Math.PI)%(2*Math.PI);
-    let maxR=50;
-    cuts.forEach(c=>{
-      let da=Math.abs(a-c);if(da>Math.PI)da=2*Math.PI-da;
-      if(da<Math.PI/4)maxR=Math.min(maxR,d/Math.cos(da));
-    });
-    if(r<=maxR)return[x,y];
-    const k=maxR/r;return[50+dx*k,50+dy*k];
-  });
-}
 // Polígono com cantos arredondados (nível 3 · "desenvolvimento"): desloca pra
 // dentro ao longo das arestas e liga com curva quadrática no vértice.
 function _skRoundPoly(pts,round,perCorner){
@@ -6224,8 +6239,31 @@ function _skRoundPoly(pts,round,perCorner){
   }
   return out;
 }
-const SKILL_CUTCIRCLE=_skPoly(_skCutCircle(SKILL_CIRCLE_PTS,40));
-const SKILL_ROUNDHEX=_skPoly(_skRoundPoly(SKILL_HEX_POINTS,0.30,8));
+// Corte em V no perímetro (as "facetas" do nível): n cortes igualmente espaçados,
+// o primeiro no topo. k = profundidade proporcional (0..0.5); off desloca os cortes
+// pra não acertar em cima de uma ponta de estrela. Todos os 48 pontos são mantidos.
+function _skNotch(pts,n,k,off){
+  // cortes como "riscos laterais": o 1º sempre na lateral direita (3h, ângulo 0
+  // já que y cresce pra baixo) e a posição ACUMULA por nível — o nv2 mantém o
+  // risco do nv1 e ganha outro na lateral esquerda, e assim por diante.
+  // off desloca a base comum (nas estrelas, pra os riscos caírem entre as pontas).
+  const base=(off!=null?off:0),hw=0.42;
+  return pts.map(([x,y])=>{
+    const dx=x-50,dy=y-50,r=Math.hypot(dx,dy);
+    if(r<1e-6)return[x,y];
+    const a=(Math.atan2(dy,dx)+2*Math.PI)%(2*Math.PI);
+    let w=0;
+    for(let i=0;i<n;i++){
+      let c=-Math.PI/2+base+i*2*Math.PI/n;c=((c%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+      let da=Math.abs(a-c);if(da>Math.PI)da=2*Math.PI-da;
+      if(da<hw){const v=1-da/hw;if(v>w)w=v;}
+    }
+    if(w<=0)return[x,y];
+    const rr=r*(1-k*w);
+    return[50+dx/r*rr,50+dy/r*rr];
+  });
+}
+const SKILL_ROUNDHEX_PTS=_skRoundPoly(SKILL_HEX_POINTS,0.30,8);
 // Quatro vértices intermediários mantêm o mesmo total de pontos das outras formas.
 const SKILL_STAR10_POINTS=_skStar(10,.89).flatMap((p,i,pts)=>{
   if(i%5!==0)return[p];
@@ -6234,17 +6272,41 @@ const SKILL_STAR10_POINTS=_skStar(10,.89).flatMap((p,i,pts)=>{
 });
 // Progressão de forma (a silhueta conta o nível de longe; o clip-path MORFA entre
 // faixas porque todas as formas têm os mesmos 48 vértices):
-// 0 semente (círculo) → 1 início (círculo aceso) → 2 fundamento (círculo com 4 cortes)
-// → 3 desenvolvimento (hexágono arredondado) → 4 domínio (estrela de 8 pontas)
-// → 5 maestria (emblema dourado de 10 pontas).
+// 0 semente (liso) → 5 estados com N CORTES EM V = NÍVEL (1,2,3,4,5):
+// 1 círculo · 2 círculo · 3 hexágono arredondado · 4 estrela 8 pontas · 5 emblema 10 pontas.
+// A MORFOSE entre faixas continua (todos os formatos têm 48 vértices).
 const SKILL_SHAPES=[
   SKILL_CIRCLE,                                                         // 0 adormecido · semente (círculo)
-  SKILL_CIRCLE,                                                         // 1 início · círculo aceso
-  SKILL_CUTCIRCLE,                                                      // 2 fundamento · círculo com 4 cortes
-  SKILL_ROUNDHEX,                                                       // 3 desenvolvimento · hexágono arredondado
-  _skPoly(_skStar(8,.62)),                                              // 4 domínio · estrela de 8 pontas
-  _skPoly(SKILL_STAR10_POINTS),                                        // 5 maestria · emblema dourado de 10 pontas
+  _skNotch(SKILL_CIRCLE_PTS,1,0.30                                   ),  // 1 início · 1 risco na lateral (3h)
+  _skNotch(SKILL_CIRCLE_PTS,2,0.30                                   ),  // 2 fundamento · 2 riscos (3h + 9h)
+  _skNotch(SKILL_ROUNDHEX_PTS,3,0.26                                 ),  // 3 desenvolvimento · 3 riscos
+  _skNotch(_skStar(8,.62),4,0.20,-3*Math.PI/8                        ),  // 4 domínio · 4 riscos (entre as pontas)
+  _skNotch(SKILL_STAR10_POINTS,5,0.16,-2*Math.PI/5                   ),  // 5 maestria · 5 riscos (entre as pontas)
 ];
+// deslocamentos perpendiculares das linhas de "falha" por nível (1 linha no nv1 … 3 no nv3)
+function slitOffsets(stage){return({0:[0],1:[0],2:[-20,20],3:[-25,0,25]}[stage])||[];}
+// raio ("falha em zigue-zague"): polilinha no viewBox 100x100, cruzando na diagonal
+function boltPoints(k){ // k = deslocamento horizontal em unidades do viewBox (0 central; ±12 p/ nv5)
+  const dx=k||0;
+  // raio vertical centrado, simétrico, com quebra dupla (formato clássico ⚡ fino)
+  return[[38+dx,93],[56+dx,60],[48+dx,60],[62+dx,7]].map(p=>p);
+}
+// máscara real: recorta as falhas do nó inteiro (o fundo do painel aparece de verdade)
+function slitMaskURI(stage){
+  const W=5, HW=11; // furo fino + halo (40% preto na máscara = brilho suave na borda)
+  const d2=v=>Math.round(v*10)/10;
+  const cut=(el,extra)=>`<${el} ${extra} fill="none" stroke="rgba(0,0,0,.4)" stroke-width="${HW}" stroke-linecap="round" stroke-linejoin="round"/>`+
+                        `<${el} ${extra} fill="none" stroke="#000" stroke-width="${W}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let holes='';
+  (slitOffsets(stage)||[]).forEach(d=>{
+    holes+=cut('line',`x1="${d2(d)}" y1="100" x2="100" y2="${d2(d)}"`);
+  });
+  (stage>=4?(stage===4?[0]:[-12,12]):[]).forEach(k=>{
+    holes+=cut('polyline',`points="${boltPoints(k).map(p=>p.join(',')).join(' ')}"`);
+  });
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>${holes}</svg>`;
+  return "url('data:image/svg+xml;utf8,"+encodeURIComponent(svg)+"')";
+}
 function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen,onLevel}){
   const max=skill.maxNivel||1;
   const lv=Math.min(skill.nivel||0,max);
@@ -6270,10 +6332,7 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
   // anéis internos: hexágono ganha 1 linha interna, estrela de 8 pontas ganha contorno duplo
   const ringCount=stage===3?1:stage===4?2:0;
   const ringShape=ringCount?(stage===3?SKILL_HEX_POINTS:_skStar(8,.62)).map(p=>p.join(',')).join(' '):'';
-  // marcas externas: 4 cortes no fundamento, 6 vértices no hexágono
-  const edgeDots=stage===2
-    ?[[79,21],[79,79],[21,79],[21,21]]
-    :stage===3?[[50,0],[93,25],[93,75],[50,100],[7,75],[7,25]]:[];
+
   const accent=(locked||stage===0)?'#4A5568':stage>=5?SKILL_GOLD:d;
   const hot=_mix(accent,'#FFFFFF',.55);
   const maxHi=_mix(SKILL_GOLD,'#FFFFFF',0.45);
@@ -6296,6 +6355,7 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
     prevStage.current=stage;
   },[stage]);
 
+  // riscos diagonais "falha no vidro": linhas SVG finas na cor do fundo do painel
   const skVars={
     '--sk-c':accent,'--sk-hot':hot,
     '--sk-size':[46,49,57,64,65,70][stage]+'px',
@@ -6307,6 +6367,8 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
     '--sk-bloom':Math.round([0,4,7,12,16,22][stage]*gk)+'px',
     '--sk-ring-line':_rgba(accent,Math.min(.8,.28*nk).toFixed(2)),
     '--sk-rune-op':[0,0,.75,.85,.95,0][stage],
+    '--sk-slit-c':stage>=1&&!locked?_rgba(_mix((pal.tema&&pal.tema.pt)||'#1A0A10',(pal.tema&&pal.tema.pb)||'#0E050A',.45),.96):'transparent',
+
   };
   const cn="skill-node sk-s"+stage+(still?" sk-still":"")+(locked?" st-locked":"")+(selected?" st-sel":"")+(related?" st-related":"");
 
@@ -6330,9 +6392,19 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
       <div className="sk-shape"><div className="skill-frame">
         <div className="skill-well">
           {burst>0&&<div key={'f'+burst} className="sk-flash"/>}
+          {stage>=1&&!locked&&<svg className="sk-slit"viewBox="0 0 100 100"aria-hidden="true">
+            {(stage<=3?(slitOffsets(stage)||[]):(stage===4?[0]:[-12,12])).map((d,i)=>{
+              const el=stage<=3
+                ?<><line className="sk-sl-glow"x1={d}y1="100"x2="100"y2={d}/><line className="sk-sl-line"stroke="var(--sk-slit-c)"x1={d}y1="100"x2="100"y2={d}/></>
+                :<><polyline className="sk-sl-glow"points={boltPoints(d).map(p=>p.join(',')).join(' ')}/><polyline className="sk-sl-line"stroke="var(--sk-slit-c)"points={boltPoints(d).map(p=>p.join(',')).join(' ')}/></>;
+              return<g key={i}>{el}</g>;
+            })}
+          </svg>}
+
+          
           {stage>=3&&<div className="sk-pulse"/>}
           {stage===1&&<span className="sk-center-mark sk-mark-point"/>}
-          {stage===2&&<svg className="sk-center-mark sk-mark-tripartite"viewBox="0 0 100 100"aria-hidden="true"><circle cx="50"cy="50"r="42"/><path d="M50 11v78M16 31l68 39M84 31 16 70"/><path d="M50 11v78M16 31l68 39M84 31 16 70"/></svg>}
+          {stage===2&&<span className="sk-center-mark sk-mark-point"/>}
           {stage===3&&<span className="sk-center-mark sk-mark-sphere"/>}
           {stage===4&&<span className="sk-center-mark sk-mark-explosion"/>}
           {stage===5&&<svg className="sk-center-mark sk-mark-heraldic"viewBox="0 0 100 100"aria-hidden="true"><path className="sk-heraldic-fill" d="M50 7 82 19v27c0 22-13 37-32 48C31 83 18 68 18 46V19Z"/><path className="sk-heraldic-line" d="M50 14 75 23v23c0 17-9 29-25 39-16-10-25-22-25-39V23Z"/><path className="sk-heraldic-detail" d="M31 38c6-11 13-13 19-4 6-9 13-7 19 4-7 0-11 4-12 10 8 0 12 4 13 10-8-3-14-1-20 8-6-9-12-11-20-8 1-6 5-10 13-10-1-6-5-10-12-10Z"/><path className="sk-heraldic-line" d="M50 28v8m-11 32 11-7 11 7M34 22l-7-8m39 8 7-8"/></svg>}
@@ -6342,8 +6414,7 @@ function SkillNode({skill,pal,selected,stl,onClick,practiced,lock,related,onOpen
             {hideEmoji?<span className="sk-roman">{roman(skill.tier||1)}</span>:skill.emoji}
           </div>}
         </div>
-      </div>{stage===1&&<i className="sk-spark"/>}</div>
-      {edgeDots.length>0&&<svg className="sk-edge-dots"viewBox="0 0 100 100"aria-hidden="true">{edgeDots.map(([x,y],i)=><circle key={i}cx={x}cy={y}r="5"/>)}</svg>}
+      </div></div>
       {burst>0&&<React.Fragment key={'b'+burst}><div className="sk-burst"/><div className="sk-burst sk-burst2"/></React.Fragment>}
       {maxed&&<div className="sk-maxcrown"><CrownIcon color={maxHi}deep={s}variant={crownVariant(skill.tier)}/></div>}
       {locked&&<div className="sk-lock">🔒</div>}
