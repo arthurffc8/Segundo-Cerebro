@@ -619,13 +619,13 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 
 /* Linhas de conexão: o caminho até a próxima ação pulsa; o resto é sólido/_discreto_ */
 .sk-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible;}
-.sk-link{stroke:var(--sk-link,#F5D98C);stroke-width:2;stroke-linecap:round;opacity:.5;}
+.sk-link{stroke:var(--sk-link,#F5D98C);stroke-width:2.5;stroke-linecap:round;opacity:.65;filter:drop-shadow(0 0 3px var(--sk-link-glow,rgba(245,217,140,.55)));}
 /* concluída → concluída: sólida, sem brilho */
-.sk-link.solida{stroke-dasharray:none;opacity:.4;}
-/* travada ainda: pontilhada quase apagada (mostra que um dia existirá) */
-.sk-link.apagada{stroke-dasharray:1 9;opacity:.14;}
+.sk-link.solida{stroke-dasharray:none;opacity:.6;}
+/* dependência ainda não concluída: pontilhada, mas legível */
+.sk-link.apagada{stroke-dasharray:4 6;opacity:.42;filter:none;}
 /* último concluído → próximo disponível: brilho pulsante guiando o olhar */
-.sk-link.fluxo{stroke-dasharray:3 10;opacity:.9;stroke-width:2.4;filter:drop-shadow(0 0 4px var(--sk-link-glow,rgba(245,217,140,.85)));animation:sk-linkflow 1.7s linear infinite,sk-linkpulse 2.4s cubic-bezier(.4,0,.2,1) infinite;}
+.sk-link.fluxo{stroke-dasharray:4 7;opacity:.95;stroke-width:2.8;filter:drop-shadow(0 0 5px var(--sk-link-glow,rgba(245,217,140,.85)));animation:sk-linkflow 1.7s linear infinite,sk-linkpulse 2.4s cubic-bezier(.4,0,.2,1) infinite;}
 @keyframes sk-linkflow{to{stroke-dashoffset:-26;}}
 @keyframes sk-linkpulse{0%,100%{opacity:.45;}50%{opacity:1;}}
 @media(prefers-reduced-motion:reduce){.sk-link.fluxo{animation:none;opacity:.85;}}
@@ -700,46 +700,9 @@ button { cursor:pointer; border:none; outline:none; font-family:var(--ff); trans
 .skill-node{will-change:transform,opacity,filter;}
 .skill-node:hover{z-index:12;}
 .st-locked:hover{transform:translateY(-2px) scale(1.02);}
-
-/* Condutor de energia: um cometa desce da raiz até o nó em progresso (fluxo, não ruído) */
-.st-conduit {
-  position: absolute;
-  top: 30px;
-  bottom: 30px;
-  left: 50%;
-  width: 2px;
-  transform: translateX(-50%);
-  background: linear-gradient(to bottom, transparent, var(--conduit-c, #6ea8ff) 14%, var(--conduit-c, #6ea8ff) 86%, transparent);
-  opacity: 0.32;
-  border-radius: 3px;
-  z-index: 0;
-  pointer-events: none;
-  box-shadow: 0 0 6px var(--conduit-c, #6ea8ff);
-  transition: opacity .45s cubic-bezier(.4,0,.2,1), box-shadow .45s cubic-bezier(.4,0,.2,1);
-}
-.st-conduit::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -1px;
-  width: 4px;
-  height: 46px;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, transparent, #ffffff 50%, transparent);
-  opacity: 0.9;
-  filter: blur(1px);
-  animation: conduitPulse 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes conduitPulse {
-  0% { top: -8%; opacity: 0; }
-  18% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { top: 96%; opacity: 0; }
-}
-@media(prefers-reduced-motion:reduce){.st-conduit::after{animation:none;}}
-/* Focus Mode: a conexão do ramo em foco reluz, as demais recuam */
-.st-focus .st-conduit{opacity:.08;}
-.st-focus .st-col-related .st-conduit{opacity:.72;box-shadow:0 0 14px var(--conduit-c,#6ea8ff);}
+.st-shelf-row.st-shelf-row-chain{display:grid;grid-template-columns:minmax(44px,1fr) auto;align-items:flex-start;}
+.st-shelf-independent{grid-column:1;display:flex;justify-content:center;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+.st-shelf-chain{grid-column:2;display:flex;justify-content:flex-end;align-items:flex-start;gap:10px;padding:0 24px;}
 
 /* Prateleiras com visual glassmorphic aprimorado */
 .st-shelf {
@@ -6798,7 +6761,7 @@ function SkillTreeSection({st,setSt,setTab}){
     const measure=()=>{
       const c=treeRef.current;if(!c)return;
       const cr=c.getBoundingClientRect();const pos={};
-      c.querySelectorAll('[data-sk]').forEach(el=>{const f=el.querySelector('.skill-frame')||el;const r=f.getBoundingClientRect();pos[el.getAttribute('data-sk')]={x:r.left-cr.left+r.width/2,y:r.top-cr.top+r.height/2};});
+      c.querySelectorAll('[data-sk]').forEach(el=>{const f=el.querySelector('.skill-frame')||el;const r=f.getBoundingClientRect();pos[el.getAttribute('data-sk')]={x:r.left-cr.left+r.width/2,y:r.top-cr.top+r.height/2,radius:Math.min(r.width,r.height)/2+3};});
       const byId={};tree.skills.forEach(s=>byId[s.id]=s);
       const isDone=s=>(s.nivel||0)>=(s.maxNivel||1);
       const arr=[],seen=new Set();
@@ -6811,9 +6774,12 @@ function SkillTreeSection({st,setSt,setTab}){
           if(seen.has(k))return;seen.add(k);
           const a=pos[parent.id],b=pos[child.id];
           if(!a||!b)return;
+          const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+          if(!distance)return;
+          const ux=dx/distance,uy=dy/distance;
           const pDone=isDone(parent),cDone=isDone(child);
           const kind=pDone&&!cDone&&!skillLock(child,tree)?'fluxo':pDone&&cDone?'solida':'apagada';
-          arr.push({k,x1:a.x,y1:a.y,x2:b.x,y2:b.y,kind});
+          arr.push({k,x1:a.x+ux*a.radius,y1:a.y+uy*a.radius,x2:b.x-ux*b.radius,y2:b.y-uy*b.radius,kind});
         });
       });
       setLinks(arr);
@@ -6887,6 +6853,12 @@ function SkillTreeSection({st,setSt,setTab}){
   const allTiers=tree.skills.map(s=>s.tier||1);
   const maxTier=allTiers.length?Math.max(...allTiers):1;
   columns.forEach(col=>{col.byTier={};col.skills.forEach(s=>{const t=s.tier||1;(col.byTier[t]=col.byTier[t]||[]).push(s);});});
+  const chainIds=new Set();
+  const skillById={};tree.skills.forEach(s=>{skillById[s.id]=s;});
+  tree.skills.forEach(child=>skillReqs(child).forEach(r=>{
+    const parent=skillById[r.id];
+    if(parent&&parent.id!==child.id&&sameSubcat(child,parent)){chainIds.add(parent.id);chainIds.add(child.id);}
+  }));
   const COLW=82,nCols=columns.length;
 
   const liveSkill=detailSel?tree.skills.find(s=>s.id===detailSel):null;
@@ -6988,15 +6960,16 @@ function SkillTreeSection({st,setSt,setTab}){
           </div>
           {/* corpo: altura adaptativa baseada no conteúdo */}
           <div style={{position:'relative',flex:1,display:'flex',flexDirection:'column',gap:8,minHeight:0}}>
-            {colMaxTier>1&&col.skills.length>0&&<div className="st-conduit"style={{'--conduit-c':pal.d}}/>}
             {Array.from({length:colMaxTier},(_,i)=>{
               const t=i+1,items=col.byTier[t]||[];
+              const chainItems=items.filter(s=>chainIds.has(s.id));
+              const independentItems=items.filter(s=>!chainIds.has(s.id));
+              const renderNode=s=><SkillNode key={s.id} skill={s}pal={pal}selected={nodeSel===s.id}related={focusOn&&relatedIds.has(s.id)}stl={stl}practiced={practicedToday.has(s.id)}lock={locks[s.id]}onOpen={()=>setDetailSel(s.id)}onLevel={d=>setLevel(tree.id,s.id,d)}onClick={()=>{setEditSkill(s);setSkillPreset(null);setDetailSel(null);setSkillModal(true);}}/>;
               return<div key={t}className="st-shelf"style={{zIndex:1,minHeight:84,'--shelf-line':`${pal.d}33`,background:i%2?`linear-gradient(180deg,${pal.d}0d,transparent 78%)`:'transparent'}}>
                 <span className="st-shelf-tag"style={{color:pal.d}}>{roman(t)} · {skillLevelXP(t,1)} XP</span>
-                <div className="st-shelf-row">
-                  {items.map(s=>
-                    <SkillNode key={s.id} skill={s}pal={pal}selected={nodeSel===s.id}related={focusOn&&relatedIds.has(s.id)}stl={stl}practiced={practicedToday.has(s.id)}lock={locks[s.id]}onOpen={()=>setDetailSel(s.id)}onLevel={d=>setLevel(tree.id,s.id,d)}onClick={()=>{setEditSkill(s);setSkillPreset(null);setDetailSel(null);setSkillModal(true);}}/>
-                  )}
+                <div className={"st-shelf-row"+(chainItems.length?" st-shelf-row-chain":"")}>
+                  {independentItems.length>0&&<div className="st-shelf-independent">{independentItems.map(renderNode)}</div>}
+                  {chainItems.length>0&&<div className="st-shelf-chain">{chainItems.map(renderNode)}</div>}
                 </div>
               </div>;
             })}
